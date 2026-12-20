@@ -1,0 +1,7 @@
+# A toy recipe for the parser; no experiment is run.
+import logic
+experiment Preview:
+  seed = 42
+  count = 4
+  difficulty = easy
+end

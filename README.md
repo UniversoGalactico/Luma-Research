@@ -1,38 +1,38 @@
 # Luma parser preview
 
-Luma is an experimental parser for declarative problem recipes. This source preview validates recipe syntax and options. It does not include a CLI, a generation pipeline, datasets, or benchmark results.
+Luma parses a small recipe language for describing experiments. It turns a recipe into a Python `Experiment` with fields such as the selected families, seed, and count. It rejects unknown options and out-of-range values.
+
+This preview only parses recipes. An `import` in a recipe selects an allowed family name; it does not load a Python module. The preview does not run experiments, generate datasets, or measure model reasoning. There is no packaged installer or separate CLI.
 
 ## Quick start
 
-Run this example from the extracted directory with Python 3.12. No dependencies or network access are required.
+In the extracted source directory, run this with Python 3.12. No packages to install and no network access required.
 
 ```sh
-python3 -B -S - <<'PY'
-from luma.core import Invalid
+python3 -E -B -S - <<'PY'
+from pathlib import Path
 from luma.language import parse
 
-recipe = """import logic
-experiment PublicationSmoke:
-  seed = 42
-  count = 4
-end
-"""
-recipe_spec = parse(recipe)
-assert recipe_spec.families == ("logic",)
-assert recipe_spec.seed == 42
-assert recipe_spec.count == 4
-try:
-    parse(recipe.replace("import logic", "import missing_module"))
-except Invalid:
-    pass
-else:
-    raise AssertionError("unknown import was accepted")
-print("parser smoke: OK")
+recipe = Path("examples/preview.luma").read_text(encoding="utf-8")
+spec = parse(recipe)
+print(f"families={','.join(spec.families)} seed={spec.seed} count={spec.count}")
 PY
 ```
 
-Expected: `parser smoke: OK`. This checks one valid recipe and rejection of an unknown import, not full parser coverage, mathematical correctness, or generated data.
+Expected output:
+
+```text
+families=logic seed=42 count=4
+```
+
+See the [synthetic recipe](examples/preview.luma). To run the parser tests:
+
+```sh
+python3 -E -B -S -m unittest discover -s tests -v
+```
+
+The tests exercise valid recipes, defaults, and selected invalid inputs. They are not a benchmark or a security review.
 
 ## License and provenance
 
-This preview is licensed under the [MIT License](LICENSE). Luma was developed by UniversoGalactico with code generated using ChatGPT. The example is synthetic.
+The preview is licensed under the [MIT License](LICENSE). Luma was developed by UniversoGalactico with code generated using ChatGPT. The example and test inputs are synthetic and do not depend on datasets.
